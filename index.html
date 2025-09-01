@@ -427,12 +427,13 @@
                         <div class="tab active" data-tab="endpoints">Endpoints</div>
                         <div class="tab" data-tab="parameters">Parameters</div>
                         <div class="tab" data-tab="examples">Examples</div>
+                        <div class="tab" data-tab="curl">CURL Examples</div>
                     </div>
                     
                     <div class="tab-content active" id="endpoints">
                         <div class="endpoint">
                             <span class="method">GET</span>
-                            <span class="url">/api/waifu</span>
+                            <span class="url">https://waifu2-bran.vercel.app/api/waifu</span>
                             <p>Fetches a random waifu image.</p>
                             
                             <h3>Response</h3>
@@ -440,14 +441,26 @@
 {
   "images": [
     {
-      "url": "https://example.com/waifu.jpg",
+      "url": "https://cdn.waifu2-bran.vercel.app/7269.png",
       "tags": [{"name": "waifu"}],
       "source": "https://source.example.com",
-      "width": 1000,
-      "height": 1500
+      "width": 2143,
+      "height": 3000
     }
   ]
 }
+                            </div>
+                        </div>
+                        
+                        <div class="endpoint">
+                            <span class="method">GET</span>
+                            <span class="url">https://waifu2-bran.vercel.app/api/waifu/:tag</span>
+                            <p>Fetches a random waifu image with specific tag.</p>
+                            
+                            <h3>Example</h3>
+                            <div class="code">
+// Get a random maid image
+GET https://waifu2-bran.vercel.app/api/waifu/maid
                             </div>
                         </div>
                     </div>
@@ -462,24 +475,33 @@
                                 <th>Default</th>
                             </tr>
                             <tr>
-                                <td>included_tags</td>
+                                <td>tag</td>
                                 <td>string</td>
-                                <td>Comma-separated list of tags to include</td>
+                                <td>Tag to filter waifu images (waifu, maid, oppai, selfies, uniform)</td>
                                 <td>waifu</td>
                             </tr>
                             <tr>
-                                <td>is_nsfw</td>
+                                <td>nsfw</td>
                                 <td>boolean</td>
-                                <td>Whether to include NSFW content</td>
+                                <td>Whether to include NSFW content (true/false)</td>
                                 <td>false</td>
                             </tr>
                             <tr>
-                                <td>gif</td>
+                                <td>multiple</td>
                                 <td>boolean</td>
-                                <td>Whether to return GIFs</td>
+                                <td>Whether to return multiple images (true/false)</td>
                                 <td>false</td>
                             </tr>
                         </table>
+                        
+                        <h3>Available Tags</h3>
+                        <ul>
+                            <li><strong>waifu</strong> - General waifu images</li>
+                            <li><strong>maid</strong> - Maid characters</li>
+                            <li><strong>oppai</strong> - Large breast characters</li>
+                            <li><strong>selfies</strong> - Selfie-style images</li>
+                            <li><strong>uniform</strong> - Characters in uniform</li>
+                        </ul>
                     </div>
                     
                     <div class="tab-content" id="examples">
@@ -487,23 +509,47 @@
                         
                         <p>Get a random waifu:</p>
                         <div class="code">
-fetch('https://api.waifu.im/search/?included_tags=waifu')
+fetch('https://waifu2-bran.vercel.app/api/waifu')
   .then(response => response.json())
   .then(data => console.log(data));
                         </div>
                         
                         <p>Get a random maid (SFW only):</p>
                         <div class="code">
-fetch('https://api.waifu.im/search/?included_tags=maid&is_nsfw=false')
+fetch('https://waifu2-bran.vercel.app/api/waifu/maid?nsfw=false')
   .then(response => response.json())
   .then(data => console.log(data));
                         </div>
                         
-                        <p>Get a random NSFW oppai:</p>
+                        <p>Get multiple NSFW oppai images:</p>
                         <div class="code">
-fetch('https://api.waifu.im/search/?included_tags=oppai&is_nsfw=true')
+fetch('https://waifu2-bran.vercel.app/api/waifu/oppai?nsfw=true&multiple=true')
   .then(response => response.json())
   .then(data => console.log(data));
+                        </div>
+                    </div>
+                    
+                    <div class="tab-content" id="curl">
+                        <h3>CURL Examples</h3>
+                        
+                        <p>Get a random waifu:</p>
+                        <div class="code">
+curl -X GET "https://waifu2-bran.vercel.app/api/waifu"
+                        </div>
+                        
+                        <p>Get a random maid image:</p>
+                        <div class="code">
+curl -X GET "https://waifu2-bran.vercel.app/api/waifu/maid"
+                        </div>
+                        
+                        <p>Get NSFW oppai images:</p>
+                        <div class="code">
+curl -X GET "https://waifu2-bran.vercel.app/api/waifu/oppai?nsfw=true"
+                        </div>
+                        
+                        <p>Get multiple uniform images:</p>
+                        <div class="code">
+curl -X GET "https://waifu2-bran.vercel.app/api/waifu/uniform?multiple=true"
                         </div>
                     </div>
                 </div>
@@ -551,13 +597,24 @@ fetch('https://api.waifu.im/search/?included_tags=oppai&is_nsfw=true')
                     waifuImage.style.display = 'none';
                     
                     const selectedTag = tagSelect.value;
-                    const url = `https://api.waifu.im/search/?included_tags=${selectedTag}&is_nsfw=${nsfwEnabled}`;
+                    // Use your own API endpoint
+                    const url = `https://waifu2-bran.vercel.app/api/waifu/${selectedTag}?nsfw=${nsfwEnabled}`;
                     
                     const response = await fetch(url);
                     const data = await response.json();
                     
                     if(data.images && data.images.length > 0) {
                         currentWaifu = data.images[0];
+                        
+                        // Replace the domain with your own for the image URL
+                        const originalUrl = currentWaifu.url;
+                        const yourDomain = "https://cdn.waifu2-bran.vercel.app";
+                        const filename = originalUrl.split('/').pop();
+                        const modifiedUrl = `${yourDomain}/${filename}`;
+                        
+                        currentWaifu.url = modifiedUrl;
+                        currentWaifu.originalUrl = originalUrl;
+                        
                         waifuImage.src = currentWaifu.url;
                         waifuImage.alt = `Waifu image - ${currentWaifu.tags.map(tag => tag.name).join(', ')}`;
                         
@@ -590,8 +647,7 @@ fetch('https://api.waifu.im/search/?included_tags=oppai&is_nsfw=true')
                 if (!currentWaifu) return;
                 
                 // Open image in new tab using your domain
-                const previewUrl = `https://waifu2-bran.vercel.app/preview?url=${encodeURIComponent(currentWaifu.url)}`;
-                window.open(previewUrl, '_blank');
+                window.open(currentWaifu.url, '_blank');
             }
             
             async function downloadImage() {
