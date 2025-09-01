@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Waifu Gallery</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #ff6b6b;
+            --secondary-color: #4ecdc4;
+            --dark-color: #292f36;
+            --light-color: #f7fff7;
+            --accent-color: #ff9f1c;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f5f5f5;
+            color: var(--dark-color);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+        }
+
+        h1 {
+            color: var(--primary-color);
+            margin-bottom: 15px;
+        }
+
+        h2 {
+            color: var(--primary-color);
+            margin-bottom: 15px;
+        }
+
+        h3 {
+            color: var(--secondary-color);
+            margin-bottom: 10px;
+        }
+
+        .tag-filter {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        select, button {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        select {
+            background-color: white;
+            border: 1px solid #ddd;
+        }
+
+        button {
+            font-weight: 600;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #ff5252;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background-color: var(--secondary-color);
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background-color: #3dbeb6;
+            transform: translateY(-2px);
+        }
+
+        .btn-like {
+            background-color: white;
+            color: var(--primary-color);
+            border: 2px solid var(--primary-color);
+        }
+
+        .btn-like:hover {
+            background-color: #ffeeee;
+        }
+
+        .btn-like.liked {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .btn-preview {
+            background-color: #9b59b6;
+            color: white;
+        }
+
+        .btn-preview:hover {
+            background-color: #8e44ad;
+            transform: translateY(-2px);
+        }
+
+        #nsfw-toggle {
+            background-color: var(--dark-color);
+            color: white;
+        }
+
+        #nsfw-toggle.nsfw-enabled {
+            background-color: var(--accent-color);
+        }
+
+        .gallery-container {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        .waifu-card {
+            background-color: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: var(--shadow);
+            text-align: center;
+        }
+
+        .image-container {
+            position: relative;
+            margin-bottom: 20px;
+            min-height: 400px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: #f0f0f0;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        #waifu-image {
+            max-width: 100%;
+            max-height: 500px;
+            border-radius: 8px;
+            display: none;
+        }
+
+        .loader {
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid var(--primary-color);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            position: absolute;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .waifu-actions {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .waifu-info {
+            font-size: 14px;
+            color: #666;
+            margin-top: 10px;
+        }
+
+        .favorites-section {
+            background-color: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: var(--shadow);
+        }
+
+        .favorites-section h2 {
+            margin-bottom: 15px;
+            color: var(--primary-color);
+        }
+
+        .favorites-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+        }
+
+        .favorite-item {
+            position: relative;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: transform 0.3s ease;
+        }
+
+        .favorite-item:hover {
+            transform: scale(1.05);
+        }
+
+        .favorite-item img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+        }
+
+        .remove-favorite {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background-color: rgba(255, 0, 0, 0.7);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 25px;
+            height: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        /* API Documentation Styles */
+        .api-docs {
+            background-color: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: var(--shadow);
+            margin-top: 30px;
+        }
+
+        .endpoint {
+            background-color: #f9f9f9;
+            border-left: 4px solid var(--secondary-color);
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 0 5px 5px 0;
+        }
+
+        .method {
+            display: inline-block;
+            padding: 5px 10px;
+            background-color: var(--secondary-color);
+            color: white;
+            border-radius: 3px;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+
+        .code {
+            background-color: #2d2d2d;
+            color: #f8f8f2;
+            padding: 15px;
+            border-radius: 5px;
+            overflow-x: auto;
+            margin: 10px 0;
+            font-family: 'Courier New', monospace;
+        }
+
+        .param-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+        }
+
+        .param-table th, .param-table td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: left;
+        }
+
+        .param-table th {
+            background-color: #f2f2f2;
+        }
+
+        .tab-container {
+            margin-top: 20px;
+        }
+
+        .tabs {
+            display: flex;
+            border-bottom: 2px solid #ddd;
+        }
+
+        .tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            background-color: #f1f1f1;
+            border-radius: 5px 5px 0 0;
+            margin-right: 5px;
+        }
+
+        .tab.active {
+            background-color: white;
+            border: 2px solid #ddd;
+            border-bottom: none;
+            font-weight: bold;
+        }
+
+        .tab-content {
+            display: none;
+            padding: 20px;
+            background-color: white;
+            border-radius: 0 0 5px 5px;
+            border: 2px solid #ddd;
+            border-top: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @media (max-width: 768px) {
+            .waifu-actions {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .image-container {
+                min-height: 300px;
+            }
+            
+            .favorites-grid {
+                grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            }
+            
+            .tabs {
+                flex-direction: column;
+            }
+            
+            .tab {
+                margin-bottom: 5px;
+                border-radius: 5px;
+            }
+            
+            .tab.active {
+                border-radius: 5px 5px 0 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Waifu Gallery</h1>
+            <div class="tag-filter">
+                <select id="tag-select">
+                    <option value="waifu">Waifu</option>
+                    <option value="maid">Maid</option>
+                    <option value="oppai">Oppai</option>
+                    <option value="selfies">Selfies</option>
+                    <option value="uniform">Uniform</option>
+                </select>
+                <button id="nsfw-toggle">SFW Only</button>
+            </div>
+        </header>
+        <div class="gallery-container">
+            <div class="waifu-card">
+                <div class="image-container">
+                    <img id="waifu-image" src="" alt="Random waifu">
+                    <div class="loader"></div>
+                </div>
+                <div class="waifu-actions">
+                    <button id="new-waifu" class="btn-primary">
+                        <i class="fas fa-random"></i> New Waifu
+                    </button>
+                    <button id="preview-btn" class="btn-preview">
+                        <i class="fas fa-external-link-alt"></i> Preview
+                    </button>
+                    <button id="download-btn" class="btn-secondary">
+                        <i class="fas fa-download"></i> Download
+                    </button>
+                    <button id="like-btn" class="btn-like">
+                        <i class="far fa-heart"></i>
+                    </button>
+                </div>
+                <div class="waifu-info">
+                    <p id="waifu-source"></p>
+                </div>
+            </div>
+
+            <div class="favorites-section">
+                <h2>Your Favorites</h2>
+                <div id="favorites-grid" class="favorites-grid">
+                    <!-- Favorites will be added here dynamically -->
+                </div>
+            </div>
+
+            <!-- API Documentation Section -->
+            <div class="api-docs">
+                <h2>API Documentation</h2>
+                <p>Welcome to the Waifu Gallery API documentation. This API allows you to fetch random waifu images based on various tags.</p>
+                
+                <div class="tab-container">
+                    <div class="tabs">
+                        <div class="tab active" data-tab="endpoints">Endpoints</div>
+                        <div class="tab" data-tab="parameters">Parameters</div>
+                        <div class="tab" data-tab="examples">Examples</div>
+                    </div>
+                    
+                    <div class="tab-content active" id="endpoints">
+                        <div class="endpoint">
+                            <span class="method">GET</span>
+                            <span class="url">/api/waifu</span>
+                            <p>Fetches a random waifu image.</p>
+                            
+                            <h3>Response</h3>
+                            <div class="code">
+{
+  "images": [
+    {
+      "url": "https://example.com/waifu.jpg",
+      "tags": [{"name": "waifu"}],
+      "source": "https://source.example.com",
+      "width": 1000,
+      "height": 1500
+    }
+  ]
+}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="tab-content" id="parameters">
+                        <h3>Query Parameters</h3>
+                        <table class="param-table">
+                            <tr>
+                                <th>Parameter</th>
+                                <th>Type</th>
+                                <th>Description</th>
+                                <th>Default</th>
+                            </tr>
+                            <tr>
+                                <td>included_tags</td>
+                                <td>string</td>
+                                <td>Comma-separated list of tags to include</td>
+                                <td>waifu</td>
+                            </tr>
+                            <tr>
+                                <td>is_nsfw</td>
+                                <td>boolean</td>
+                                <td>Whether to include NSFW content</td>
+                                <td>false</td>
+                            </tr>
+                            <tr>
+                                <td>gif</td>
+                                <td>boolean</td>
+                                <td>Whether to return GIFs</td>
+                                <td>false</td>
+                            </tr>
+                        </table>
+                    </div>
+                    
+                    <div class="tab-content" id="examples">
+                        <h3>Example Requests</h3>
+                        
+                        <p>Get a random waifu:</p>
+                        <div class="code">
+fetch('https://api.waifu.im/search/?included_tags=waifu')
+  .then(response => response.json())
+  .then(data => console.log(data));
+                        </div>
+                        
+                        <p>Get a random maid (SFW only):</p>
+                        <div class="code">
+fetch('https://api.waifu.im/search/?included_tags=maid&is_nsfw=false')
+  .then(response => response.json())
+  .then(data => console.log(data));
+                        </div>
+                        
+                        <p>Get a random NSFW oppai:</p>
+                        <div class="code">
+fetch('https://api.waifu.im/search/?included_tags=oppai&is_nsfw=true')
+  .then(response => response.json())
+  .then(data => console.log(data));
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // DOM Elements
+            const waifuImage = document.getElementById('waifu-image');
+            const newWaifuBtn = document.getElementById('new-waifu');
+            const previewBtn = document.getElementById('preview-btn');
+            const downloadBtn = document.getElementById('download-btn');
+            const likeBtn = document.getElementById('like-btn');
+            const tagSelect = document.getElementById('tag-select');
+            const nsfwToggle = document.getElementById('nsfw-toggle');
+            const waifuSource = document.getElementById('waifu-source');
+            const favoritesGrid = document.getElementById('favorites-grid');
+            const loader = document.querySelector('.loader');
+            const tabs = document.querySelectorAll('.tab');
+            const tabContents = document.querySelectorAll('.tab-content');
+            
+            // State
+            let currentWaifu = null;
+            let nsfwEnabled = false;
+            let favorites = JSON.parse(localStorage.getItem('waifuFavorites')) || [];
+            
+            // Initialize
+            renderFavorites();
+            fetchWaifu();
+            setupTabs();
+            
+            // Event Listeners
+            newWaifuBtn.addEventListener('click', fetchWaifu);
+            previewBtn.addEventListener('click', previewImage);
+            downloadBtn.addEventListener('click', downloadImage);
+            likeBtn.addEventListener('click', toggleFavorite);
+            nsfwToggle.addEventListener('click', toggleNsfw);
+            
+            // Functions
+            async function fetchWaifu() {
+                try {
+                    // Show loader and hide current image
+                    loader.style.display = 'block';
+                    waifuImage.style.display = 'none';
+                    
+                    const selectedTag = tagSelect.value;
+                    const url = `https://api.waifu.im/search/?included_tags=${selectedTag}&is_nsfw=${nsfwEnabled}`;
+                    
+                    const response = await fetch(url);
+                    const data = await response.json();
+                    
+                    if(data.images && data.images.length > 0) {
+                        currentWaifu = data.images[0];
+                        waifuImage.src = currentWaifu.url;
+                        waifuImage.alt = `Waifu image - ${currentWaifu.tags.map(tag => tag.name).join(', ')}`;
+                        
+                        // Set source information
+                        const sourceText = currentWaifu.source ? 
+                            `Source: <a href="${currentWaifu.source}" target="_blank">${currentWaifu.source}</a>` : 
+                            'Source: Unknown';
+                        waifuSource.innerHTML = sourceText;
+                        
+                        // Check if current waifu is favorited
+                        const isFavorited = favorites.some(fav => fav.url === currentWaifu.url);
+                        likeBtn.classList.toggle('liked', isFavorited);
+                        
+                        // Hide loader and show image when loaded
+                        waifuImage.onload = function() {
+                            loader.style.display = 'none';
+                            waifuImage.style.display = 'block';
+                        };
+                    } else {
+                        throw new Error('No images found');
+                    }
+                } catch (error) {
+                    console.error('Error fetching waifu:', error);
+                    loader.style.display = 'none';
+                    waifuSource.textContent = 'Failed to load waifu. Please try again.';
+                }
+            }
+            
+            function previewImage() {
+                if (!currentWaifu) return;
+                
+                // Open image in new tab using your domain
+                const previewUrl = `https://waifu2-bran.vercel.app/preview?url=${encodeURIComponent(currentWaifu.url)}`;
+                window.open(previewUrl, '_blank');
+            }
+            
+            async function downloadImage() {
+                if (!currentWaifu) return;
+                
+                // Show downloading status
+                const originalText = downloadBtn.innerHTML;
+                downloadBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Downloading...';
+                downloadBtn.disabled = true;
+                
+                try {
+                    // Fetch the image as a blob
+                    const response = await fetch(currentWaifu.url);
+                    if (!response.ok) throw new Error('Network response was not ok');
+                    
+                    const blob = await response.blob();
+                    const blobUrl = window.URL.createObjectURL(blob);
+                    
+                    // Create filename
+                    let filename = 'waifu';
+                    try {
+                        const url = new URL(currentWaifu.url);
+                        const pathParts = url.pathname.split('/');
+                        const lastPart = pathParts[pathParts.length - 1];
+                        if (lastPart) {
+                            filename = lastPart.split('?')[0].split('#')[0];
+                        }
+                    } catch (e) {
+                        console.log('Could not parse URL, using default filename');
+                    }
+                    
+                    // Ensure filename has an extension
+                    if (!filename.includes('.')) {
+                        // Try to determine extension from content type
+                        const extension = blob.type.split('/')[1] || 'jpg';
+                        filename += `.${extension}`;
+                    }
+                    
+                    // Create temporary link and trigger download
+                    const link = document.createElement('a');
+                    link.href = blobUrl;
+                    link.download = filename;
+                    document.body.appendChild(link);
+                    link.click();
+                    
+                    // Cleanup
+                    setTimeout(() => {
+                        document.body.removeChild(link);
+                        window.URL.revokeObjectURL(blobUrl);
+                        downloadBtn.innerHTML = originalText;
+                        downloadBtn.disabled = false;
+                    }, 100);
+                    
+                } catch (error) {
+                    console.error('Download failed:', error);
+                    downloadBtn.innerHTML = '<i class="fas fa-exclamation-circle"></i> Error';
+                    setTimeout(() => {
+                        downloadBtn.innerHTML = originalText;
+                        downloadBtn.disabled = false;
+                    }, 1000);
+                }
+            }
+            
+            function toggleFavorite() {
+                if (!currentWaifu) return;
+                
+                const index = favorites.findIndex(fav => fav.url === currentWaifu.url);
+                
+                if (index === -1) {
+                    // Add to favorites
+                    favorites.push(currentWaifu);
+                    likeBtn.classList.add('liked');
+                } else {
+                    // Remove from favorites
+                    favorites.splice(index, 1);
+                    likeBtn.classList.remove('liked');
+                }
+                
+                // Save to localStorage
+                localStorage.setItem('waifuFavorites', JSON.stringify(favorites));
+                renderFavorites();
+            }
+            
+            function renderFavorites() {
+                favoritesGrid.innerHTML = '';
+                
+                if (favorites.length === 0) {
+                    favoritesGrid.innerHTML = '<p>No favorites yet. Click the heart to save waifus!</p>';
+                    return;
+                }
+                
+                favorites.forEach((waifu, index) => {
+                    const favoriteItem = document.createElement('div');
+                    favoriteItem.className = 'favorite-item';
+                    
+                    favoriteItem.innerHTML = `
+                        <img src="${waifu.url}" alt="Favorite waifu">
+                        <button class="remove-favorite" data-index="${index}">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    `;
+                    
+                    favoritesGrid.appendChild(favoriteItem);
+                });
+                
+                // Add event listeners to remove buttons
+                document.querySelectorAll('.remove-favorite').forEach(button => {
+                    button.addEventListener('click', function() {
+                        const index = parseInt(this.getAttribute('data-index'));
+                        favorites.splice(index, 1);
+                        localStorage.setItem('waifuFavorites', JSON.stringify(favorites));
+                        renderFavorites();
+                        
+                        // If the removed favorite is the current waifu, update the like button
+                        if (currentWaifu && currentWaifu.url === favorites[index]?.url) {
+                            likeBtn.classList.remove('liked');
+                        }
+                    });
+                });
+            }
+            
+            function toggleNsfw() {
+                nsfwEnabled = !nsfwEnabled;
+                nsfwToggle.classList.toggle('nsfw-enabled', nsfwEnabled);
+                nsfwToggle.textContent = nsfwEnabled ? 'NSFW Enabled' : 'SFW Only';
+            }
+            
+            function setupTabs() {
+                tabs.forEach(tab => {
+                    tab.addEventListener('click', () => {
+                        const tabId = tab.getAttribute('data-tab');
+                        
+                        // Deactivate all tabs
+                        tabs.forEach(t => t.classList.remove('active'));
+                        tabContents.forEach(c => c.classList.remove('active'));
+                        
+                        // Activate current tab
+                        tab.classList.add('active');
+                        document.getElementById(tabId).classList.add('active');
+                    });
+                });
+            }
+        });
+    </script>
+</body>
+</html>
